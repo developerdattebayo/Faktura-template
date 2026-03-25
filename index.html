@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Faktura</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- PANEL PRO VYPLNĚNÍ (skrytý při tisku) -->
+  <aside class="form-panel no-print">
+    <h2>✏️ Vyplnit fakturu</h2>
+
+    <section>
+      <h3>Dodavatel</h3>
+      <label>Název firmy / jméno<input id="sup-name" type="text" placeholder="Jan Novák s.r.o." /></label>
+      <label>Adresa<input id="sup-address" type="text" placeholder="Ulice 1, 100 00 Praha" /></label>
+      <label>IČO<input id="sup-ico" type="text" placeholder="12345678" /></label>
+      <label>DIČ<input id="sup-dic" type="text" placeholder="CZ12345678" /></label>
+      <label>Banka / IBAN<input id="sup-bank" type="text" placeholder="CZ65 0800 0000 1920 0014 5399" /></label>
+      <label>E-mail<input id="sup-email" type="text" placeholder="jan@novak.cz" /></label>
+      <label>Telefon<input id="sup-phone" type="text" placeholder="+420 777 123 456" /></label>
+    </section>
+
+    <section>
+      <h3>Odběratel</h3>
+      <label>Název firmy / jméno<input id="cli-name" type="text" placeholder="Zákazník a.s." /></label>
+      <label>Adresa<input id="cli-address" type="text" placeholder="Náměstí 5, 602 00 Brno" /></label>
+      <label>IČO<input id="cli-ico" type="text" placeholder="87654321" /></label>
+      <label>DIČ<input id="cli-dic" type="text" placeholder="CZ87654321" /></label>
+    </section>
+
+    <section>
+      <h3>Faktura</h3>
+      <label>Číslo faktury<input id="inv-number" type="text" placeholder="2026001" /></label>
+      <label>Datum vystavení<input id="inv-date" type="date" /></label>
+      <label>Datum splatnosti<input id="inv-due" type="date" /></label>
+      <label>Variabilní symbol<input id="inv-vs" type="text" placeholder="2026001" /></label>
+      <label>Způsob platby
+        <select id="inv-payment">
+          <option value="Převodem">Převodem</option>
+          <option value="Hotově">Hotově</option>
+          <option value="Kartou">Kartou</option>
+        </select>
+      </label>
+      <label>
+        <input id="inv-vat" type="checkbox" />
+        Plátce DPH
+      </label>
+    </section>
+
+    <section>
+      <h3>Položky</h3>
+      <div id="items-list"></div>
+      <button id="add-item" type="button">+ Přidat položku</button>
+    </section>
+
+    <section>
+      <h3>Poznámka</h3>
+      <textarea id="inv-note" rows="3" placeholder="Např. Děkujeme za spolupráci."></textarea>
+    </section>
+
+    <div class="actions">
+      <button id="btn-save" type="button">💾 Uložit údaje</button>
+      <button id="btn-reset" type="button">🗑️ Vymazat</button>
+      <button id="btn-print" type="button">🖨️ Tisk / PDF</button>
+    </div>
+  </aside>
+
+  <!-- NÁHLED FAKTURY -->
+  <main class="invoice" id="invoice">
+
+    <header class="inv-header">
+      <div class="inv-title-block">
+        <h1>FAKTURA</h1>
+        <span class="inv-number" id="p-inv-number">č. 2026001</span>
+      </div>
+      <div class="inv-dates">
+        <div><span>Datum vystavení:</span> <strong id="p-inv-date">–</strong></div>
+        <div><span>Datum splatnosti:</span> <strong id="p-inv-due">–</strong></div>
+        <div><span>Variabilní symbol:</span> <strong id="p-inv-vs">–</strong></div>
+        <div><span>Způsob platby:</span> <strong id="p-inv-payment">–</strong></div>
+      </div>
+    </header>
+
+    <div class="inv-parties">
+      <div class="inv-party supplier">
+        <h2>Dodavatel</h2>
+        <p class="party-name" id="p-sup-name">Jan Novák s.r.o.</p>
+        <p id="p-sup-address">Ulice 1, 100 00 Praha</p>
+        <p>IČO: <span id="p-sup-ico">–</span></p>
+        <p class="dic-line" id="p-sup-dic-line">DIČ: <span id="p-sup-dic">–</span></p>
+        <p>Banka: <span id="p-sup-bank">–</span></p>
+        <p id="p-sup-email">–</p>
+        <p id="p-sup-phone">–</p>
+      </div>
+      <div class="inv-party client">
+        <h2>Odběratel</h2>
+        <p class="party-name" id="p-cli-name">Zákazník a.s.</p>
+        <p id="p-cli-address">Náměstí 5, 602 00 Brno</p>
+        <p>IČO: <span id="p-cli-ico">–</span></p>
+        <p class="dic-line" id="p-cli-dic-line">DIČ: <span id="p-cli-dic">–</span></p>
+      </div>
+    </div>
+
+    <table class="inv-table">
+      <thead>
+        <tr>
+          <th class="col-desc">Popis</th>
+          <th class="col-qty">Množství</th>
+          <th class="col-unit">Jedn.</th>
+          <th class="col-price">Cena / jedn.</th>
+          <th class="col-vat vat-col">DPH %</th>
+          <th class="col-total">Celkem</th>
+        </tr>
+      </thead>
+      <tbody id="p-items">
+        <tr>
+          <td colspan="6" style="text-align:center;color:#aaa;">Přidejte položky v panelu vlevo.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="inv-summary">
+      <div class="summary-inner">
+        <div class="summary-row subtotal-row" id="vat-rows"></div>
+        <div class="summary-row total-row">
+          <span>CELKEM K ÚHRADĚ</span>
+          <strong id="p-total">0,00 Kč</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="inv-note" id="p-note-block">
+      <strong>Poznámka:</strong> <span id="p-note"></span>
+    </div>
+
+    <footer class="inv-footer">
+      Vystavil: <span id="p-sup-name-footer"></span>
+    </footer>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
